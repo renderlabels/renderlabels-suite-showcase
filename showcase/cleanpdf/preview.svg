@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-label="CleanPDF 1.0 Verified Throughput Benchmarks">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    <linearGradient id="barBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2962ff"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="barGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#16a34a"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <rect width="920" height="340" rx="12" fill="url(#bg)" stroke="#d4d4d0"/>
+  <text x="28" y="36" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#161b22">CleanPDF 1.0 — Verified Single-Thread Throughput (Native C-ABI via Python ctypes)</text>
+  <text x="28" y="57" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5c6675">Measured end-to-end including FFI marshaling, FlateDecode compression, AcroForm /AP synthesis, Arlington validation &amp; zero-leak GC</text>
+
+  <!-- Row 1 -->
+  <text x="28" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#161b22">PDF 2.0 Invoice Generation</text>
+  <text x="28" y="119" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#5c6675">Table + AcroForm + Compressed XRef</text>
+  <rect x="290" y="86" width="490" height="30" rx="6" fill="url(#barBlue)"/>
+  <text x="790" y="106" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#1d4ed8">10,190 /s (98 µs)</text>
+
+  <!-- Row 2 -->
+  <text x="28" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#161b22">Merge Two PDF 2.0 Docs</text>
+  <text x="28" y="181" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#5c6675">Parse 2x + Remap Objects + Write</text>
+  <rect x="290" y="148" width="263" height="30" rx="6" fill="url(#barBlue)"/>
+  <text x="565" y="168" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#1d4ed8">5,467 /s (183 µs)</text>
+
+  <!-- Row 3 -->
+  <text x="28" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#161b22">Parse + Validate + Extract</text>
+  <text x="28" y="243" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#5c6675">Full Arlington Check + Text + Lattice Table</text>
+  <rect x="290" y="210" width="205" height="30" rx="6" fill="url(#barGreen)"/>
+  <text x="507" y="230" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#15803d">4,260 /s (235 µs)</text>
+
+  <!-- Row 4 -->
+  <text x="28" y="288" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#161b22">Forensic Zero-Leak Redaction</text>
+  <text x="28" y="305" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#5c6675">Destroy Glyphs + Metadata + GC + Rewrite</text>
+  <rect x="290" y="272" width="195" height="30" rx="6" fill="url(#barGreen)"/>
+  <text x="497" y="292" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#15803d">4,058 /s (246 µs)</text>
+</svg>

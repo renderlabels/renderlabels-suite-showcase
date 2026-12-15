@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36.0 -138.0 636.0 402.0" width="636" height="402" role="img" aria-label="CleanLayout Automatic Graph Diagram">
+  <!-- Producer: CleanLayout 1.0 Evaluation — renderlabels.com/cleanlayout/ -->
+  <defs>
+    <marker id="cl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f766e"/>
+    </marker>
+    <marker id="cl-arrow-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="-36.0" y="-138.0" width="636.0" height="402.0" fill="#f8fafc"/>
+  <g class="cl-container" data-id="grp">
+    <rect x="172.0" y="-48.0" width="392.0" height="188.0" rx="10" fill="#ecfeff" fill-opacity="0.65" stroke="#0e7490" stroke-width="1.5" stroke-dasharray="6 3"/>
+    <text x="184.0" y="-28.0" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#155e75">Execution Cluster</text>
+  </g>
+  <path class="cl-edge" data-id="ab" d="M 120.0 55.0 L 192.0 55.0" fill="none" stroke="#0f766e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cl-arrow)"/>
+  <rect x="122.0" y="29.0" width="68.0" height="18.0" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="156.0" y="42.0" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" fill="#334155">dispatch</text>
+  <path class="cl-edge" data-id="bc" d="M 352.0 80.0 L 404.1 80.0 Q 410.0 80.0 410.0 74.1 L 410.0 74.1 Q 410.0 68.1 415.9 68.1 L 424.0 68.1" fill="none" stroke="#0f766e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cl-arrow)"/>
+  <path class="cl-edge" data-id="cb" d="M 544.0 68.1 L 558.0 68.1 Q 564.0 68.1 564.0 62.1 L 564.0 -70.0 Q 564.0 -76.0 558.0 -76.0 L 178.0 -76.0 Q 172.0 -76.0 172.0 -70.0 L 172.0 49.0 Q 172.0 55.0 178.0 55.0 L 192.0 55.0" fill="none" stroke="#d97706" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3" marker-end="url(#cl-arrow-fb)"/>
+  <rect x="344.5" y="-102.0" width="47.0" height="18.0" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="368.0" y="-89.0" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" fill="#334155">retry</text>
+  <g class="cl-node" data-id="a">
+    <rect x="0.0" y="27.0" width="120.0" height="74.0" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="60.0" y="68.5" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#0f172a">Trigger</text>
+    <circle cx="120.0" cy="55.0" r="4" fill="#0f766e" stroke="#ffffff" stroke-width="1.2"><title>a.out</title></circle>
+  </g>
+  <g class="cl-node" data-id="b">
+    <rect x="192.0" y="0.0" width="160.0" height="120.0" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="272.0" y="64.5" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#0f172a">Orchestrator</text>
+    <circle cx="192.0" cy="55.0" r="4" fill="#0f766e" stroke="#ffffff" stroke-width="1.2"><title>b.in</title></circle>
+    <circle cx="352.0" cy="80.0" r="4" fill="#0f766e" stroke="#ffffff" stroke-width="1.2"><title>b.out</title></circle>
+  </g>
+  <g class="cl-node" data-id="c">
+    <rect x="424.0" y="36.1" width="120.0" height="64.0" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="484.0" y="72.6" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#0f172a">Verifier</text>
+    <circle cx="424.0" cy="68.1" r="4" fill="#0f766e" stroke="#ffffff" stroke-width="1.2"><title>c.in</title></circle>
+    <circle cx="544.0" cy="68.1" r="4" fill="#0f766e" stroke="#ffffff" stroke-width="1.2"><title>c.out</title></circle>
+  </g>
+  <g class="cl-node" data-id="island">
+    <rect x="164.0" y="184.0" width="110.0" height="44.0" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="219.0" y="210.5" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#0f172a">Audit Log</text>
+  </g>
+  <text x="590.0" y="256.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">CleanLayout 1.0 Evaluation</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="344" viewBox="0 0 760 344" font-family="Inter,Segoe UI,Arial,sans-serif">
+<rect width="100%" height="100%" rx="12" fill="#0f172a"/>
+<text x="24" y="34" fill="#f8fafc" font-size="16" font-weight="700">CleanSheet 1.0.0 Native Throughput Benchmarks (Windows x64 Release LTO)</text>
+<text x="24" y="76" fill="#cbd5e1" font-size="12">1,000 cells CSV -> XLSX</text>
+<rect x="310" y="62" width="6.0" height="20" rx="4" fill="#3b82f6"/>
+<text x="324.0" y="76" fill="#93c5fd" font-size="12">8.1 ms (123,153 cells/s)</text>
+<text x="24" y="120" fill="#cbd5e1" font-size="12">100,000 cells CSV -> XLSX</text>
+<rect x="310" y="106" width="34.3" height="20" rx="4" fill="#3b82f6"/>
+<text x="352.3" y="120" fill="#93c5fd" font-size="12">146.4 ms (682,920 cells/s)</text>
+<text x="24" y="164" fill="#cbd5e1" font-size="12">100,000 cells XLSX 8-stage Validate</text>
+<rect x="310" y="150" width="203.2" height="20" rx="4" fill="#3b82f6"/>
+<text x="521.2" y="164" fill="#93c5fd" font-size="12">867.6 ms (115,260 cells/s)</text>
+<text x="24" y="208" fill="#cbd5e1" font-size="12">1,000,000 cells CSV -> XLSX</text>
+<rect x="310" y="194" width="340.0" height="20" rx="4" fill="#3b82f6"/>
+<text x="658.0" y="208" fill="#93c5fd" font-size="12">1451.5 ms (688,938 cells/s)</text>
+<text x="24" y="252" fill="#cbd5e1" font-size="12">5,001-formula FFI DAG Populate+Recalc</text>
+<rect x="310" y="238" width="6.3" height="20" rx="4" fill="#3b82f6"/>
+<text x="324.3" y="252" fill="#93c5fd" font-size="12">26.8 ms (373,729 cells/s)</text>
+<text x="24" y="296" fill="#cbd5e1" font-size="12">1,000 cells XLSX -> PDF 2.0</text>
+<rect x="310" y="282" width="6.0" height="20" rx="4" fill="#3b82f6"/>
+<text x="324.0" y="296" fill="#93c5fd" font-size="12">17.3 ms (57,703 cells/s)</text>
+</svg>

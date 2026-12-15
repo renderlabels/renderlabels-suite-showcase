@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="614" viewBox="0 0 780 614">
+<rect width="100%" height="100%" fill="#0f172a" rx="12"/>
+<text x="24" y="34" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="16" font-weight="700">CleanSlides 1.0 — Measured CLI Latency (p50 ms, Windows x64 Release)</text>
+<text x="24" y="73" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX Demo Generate (4 slides)</text>
+<rect x="300" y="58" width="123.7" height="20" rx="4" fill="#f59e0b"/>
+<text x="431.7" y="73" fill="#f8fafc" font-family="monospace" font-size="12">15.2 ms</text>
+<text x="24" y="107" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX Validate (8 stages)</text>
+<rect x="300" y="92" width="140.0" height="20" rx="4" fill="#f59e0b"/>
+<text x="448.0" y="107" fill="#f8fafc" font-family="monospace" font-size="12">17.2 ms</text>
+<text x="24" y="141" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX -> ODP 1.4 Convert</text>
+<rect x="300" y="126" width="150.7" height="20" rx="4" fill="#f59e0b"/>
+<text x="458.7" y="141" fill="#f8fafc" font-family="monospace" font-size="12">18.5 ms</text>
+<text x="24" y="175" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">MS-PPT (LibreOffice) Import -> Markdown</text>
+<rect x="300" y="160" width="118.0" height="20" rx="4" fill="#f59e0b"/>
+<text x="426.0" y="175" fill="#f8fafc" font-family="monospace" font-size="12">14.5 ms</text>
+<text x="24" y="209" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX -> HTML5 Deck</text>
+<rect x="300" y="194" width="142.3" height="20" rx="4" fill="#f59e0b"/>
+<text x="450.3" y="209" fill="#f8fafc" font-family="monospace" font-size="12">17.5 ms</text>
+<text x="24" y="243" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX -> Markdown</text>
+<rect x="300" y="228" width="142.4" height="20" rx="4" fill="#f59e0b"/>
+<text x="450.4" y="243" fill="#f8fafc" font-family="monospace" font-size="12">17.5 ms</text>
+<text x="24" y="277" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX Merge (JSON)</text>
+<rect x="300" y="262" width="142.8" height="20" rx="4" fill="#f59e0b"/>
+<text x="450.8" y="277" fill="#f8fafc" font-family="monospace" font-size="12">17.6 ms</text>
+<text x="24" y="311" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX Structural Diff</text>
+<rect x="300" y="296" width="164.6" height="20" rx="4" fill="#f59e0b"/>
+<text x="472.6" y="311" fill="#f8fafc" font-family="monospace" font-size="12">20.2 ms</text>
+<text x="24" y="345" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX GDPR Redaction</text>
+<rect x="300" y="330" width="140.3" height="20" rx="4" fill="#f59e0b"/>
+<text x="448.3" y="345" fill="#f8fafc" font-family="monospace" font-size="12">17.3 ms</text>
+<text x="24" y="379" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX -> Tagged PDF/UA-1 (Slides)</text>
+<rect x="300" y="364" width="144.5" height="20" rx="4" fill="#f59e0b"/>
+<text x="452.5" y="379" fill="#f8fafc" font-family="monospace" font-size="12">17.8 ms</text>
+<text x="24" y="413" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX -> PDF/A-3b</text>
+<rect x="300" y="398" width="152.3" height="20" rx="4" fill="#f59e0b"/>
+<text x="460.3" y="413" fill="#f8fafc" font-family="monospace" font-size="12">18.7 ms</text>
+<text x="24" y="447" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX -> PDF Notes Pages</text>
+<rect x="300" y="432" width="154.5" height="20" rx="4" fill="#f59e0b"/>
+<text x="462.5" y="447" fill="#f8fafc" font-family="monospace" font-size="12">19.0 ms</text>
+<text x="24" y="481" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">PPTX -> PDF Handout 4-Up</text>
+<rect x="300" y="466" width="157.1" height="20" rx="4" fill="#f59e0b"/>
+<text x="465.1" y="481" fill="#f8fafc" font-family="monospace" font-size="12">19.3 ms</text>
+<text x="24" y="515" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Slide -> SVG Vector</text>
+<rect x="300" y="500" width="143.5" height="20" rx="4" fill="#f59e0b"/>
+<text x="451.5" y="515" fill="#f8fafc" font-family="monospace" font-size="12">17.6 ms</text>
+<text x="24" y="549" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Slide -> PNG 1280px</text>
+<rect x="300" y="534" width="360.0" height="20" rx="4" fill="#f59e0b"/>
+<text x="668.0" y="549" fill="#f8fafc" font-family="monospace" font-size="12">44.3 ms</text>
+<text x="24" y="583" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">60-Slide Deck -> PDF/UA-1</text>
+<rect x="300" y="568" width="322.4" height="20" rx="4" fill="#f59e0b"/>
+<text x="630.4" y="583" fill="#f8fafc" font-family="monospace" font-size="12">39.6 ms</text>
+</svg>
