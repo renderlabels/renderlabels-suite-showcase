@@ -1,6 +1,6 @@
 # CleanLayout v1.0.0 — Multi-Language Code Examples
 
-> **Multi-Port Workflow + Feedback Cycle + Containers + Independent VAL-001..VAL-012 Gate**
+> **Stateful Session + Live Properties (10 Shapes, 4 Themes) + Native C/C#/VB.NET Event Callbacks + Undo/Redo**
 
 ![Preview](./preview.svg)
 
