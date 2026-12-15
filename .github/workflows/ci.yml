@@ -1,0 +1,30 @@
+name: Umbrella Hub QA, Submodule & IP Hygiene CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Verify Bilingual README Switcher & Parity
+        run: |
+          test -f README.md
+          test -f README.de.md
+          grep -q "README.de.md" README.md
+          grep -q "README.md" README.de.md
+      - name: Verify 12 Submodules Declared in .gitmodules
+        run: |
+          test "$(grep -c '^\[submodule ' .gitmodules)" -eq 12
+      - name: Verify Pipeline Python Syntax
+        run: |
+          python3 -m py_compile pipelines/*/run_pipeline.py
+      - name: Verify Zero IP / Secret Leaks
+        run: |
+          ! grep -rnE --exclude="ci.yml" "BEGIN.*PRIVATE.*KEY|ed25519_private\.hex|C:\\\\Users\\\\" .

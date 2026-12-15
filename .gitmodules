@@ -1,0 +1,36 @@
+[submodule "modules/zpl-render"]
+	path = modules/zpl-render
+	url = https://github.com/renderlabels/renderlabels-zpl-showcase.git
+[submodule "modules/rendercode"]
+	path = modules/rendercode
+	url = https://github.com/renderlabels/rendercode-barcode-showcase.git
+[submodule "modules/cleanpdf"]
+	path = modules/cleanpdf
+	url = https://github.com/renderlabels/cleanpdf-showcase.git
+[submodule "modules/cleaninvoice"]
+	path = modules/cleaninvoice
+	url = https://github.com/renderlabels/cleaninvoice-showcase.git
+[submodule "modules/cleanedi"]
+	path = modules/cleanedi
+	url = https://github.com/renderlabels/cleanedi-showcase.git
+[submodule "modules/cleanxml"]
+	path = modules/cleanxml
+	url = https://github.com/renderlabels/cleanxml-showcase.git
+[submodule "modules/cleansheet"]
+	path = modules/cleansheet
+	url = https://github.com/renderlabels/cleansheet-showcase.git
+[submodule "modules/cleanoffice"]
+	path = modules/cleanoffice
+	url = https://github.com/renderlabels/cleanoffice-showcase.git
+[submodule "modules/cleanslides"]
+	path = modules/cleanslides
+	url = https://github.com/renderlabels/cleanslides-showcase.git
+[submodule "modules/cleancrypto"]
+	path = modules/cleancrypto
+	url = https://github.com/renderlabels/cleancrypto-showcase.git
+[submodule "modules/cleancharts"]
+	path = modules/cleancharts
+	url = https://github.com/renderlabels/cleancharts-showcase.git
+[submodule "modules/cleanlayout"]
+	path = modules/cleanlayout
+	url = https://github.com/renderlabels/cleanlayout-showcase.git
