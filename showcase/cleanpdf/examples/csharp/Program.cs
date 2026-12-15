@@ -1,41 +1,48 @@
 using System;
-using System.IO;
-using System.Runtime.InteropServices;
+using System.Collections.Generic;
+using CleanPdf;
 
-namespace RenderLabels.Examples.CleanPdf
+class Program
 {
-    [StructLayout(LayoutKind.Sequential)]
-    public struct CleanPdfBuffer { public IntPtr Data; public UIntPtr Len; }
-
-    public static class CleanPdfNative
+    static int Main()
     {
-        private const string Lib = "cleanpdf_ffi";
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr cleanpdf_version();
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr cleanpdf_builder_new();
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern void cleanpdf_builder_free(IntPtr b);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int cleanpdf_builder_add_page(IntPtr b, double w, double h);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int cleanpdf_builder_draw_text(IntPtr b, int page, [MarshalAs(UnmanagedType.LPUTF8Str)] string font, double size, double x, double y, double r, double g, double bl, [MarshalAs(UnmanagedType.LPUTF8Str)] string text);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern CleanPdfBuffer cleanpdf_builder_build(IntPtr b, int compressedXref);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern void cleanpdf_free_buffer(CleanPdfBuffer buf);
-    }
+        string ver = CleanPdfDocumentBuilder.EngineVersion;
+        if (ver != "1.0.0") return 1;
 
-    public class Program
-    {
-        public static void Main()
-        {
-            IntPtr b = CleanPdfNative.cleanpdf_builder_new();
-            try
-            {
-                CleanPdfNative.cleanpdf_builder_add_page(b, 595.28, 841.89);
-                CleanPdfNative.cleanpdf_builder_draw_text(b, 0, "Helvetica-Bold", 18, 50, 780, 0.05, 0.3, 0.5, "CleanPDF 1.0 .NET PDF 2.0");
-                var buf = CleanPdfNative.cleanpdf_builder_build(b, 1);
-                byte[] pdf = new byte[(int)buf.Len];
-                Marshal.Copy(buf.Data, pdf, 0, pdf.Length);
-                File.WriteAllBytes("dotnet_demo.pdf", pdf);
-                CleanPdfNative.cleanpdf_free_buffer(buf);
-                Console.WriteLine($"Wrote dotnet_demo.pdf ({pdf.Length} bytes)");
-            }
-            finally { CleanPdfNative.cleanpdf_builder_free(b); }
-        }
+        var events = new List<string>();
+        using var builder = new CleanPdfDocumentBuilder();
+
+        builder.PdfPropertyChanged += (_, e) => events.Add($"prop:{e.Key}={e.NewValue}");
+        builder.PageAdding += (_, e) => { if (e.WidthPt > 2000) { events.Add("veto:page"); e.Cancel = true; } };
+        builder.PageAdded += (_, idx) => events.Add($"page:{idx}");
+        builder.AfterBuild += (_, e) => events.Add($"built:{e.PageCount}p:{e.ByteCount}B");
+
+        builder.Title = "CleanPDF 2.0 Enterprise Invoice";
+        builder.Author = "RenderLabels";
+        builder.Subject = "ISO 32000-2";
+        builder.CustomProperties["InvoiceNo"] = "INV-2026-001";
+        if (builder.Title != "CleanPDF 2.0 Enterprise Invoice") return 2;
+
+        int p0 = builder.AddPage();
+        builder.FillRect(p0, 40, 760, 515, 42, 0.08, 0.22, 0.50);
+        builder.DrawText(p0, "Helvetica-Bold", 18, 52, 774, 1, 1, 1, "CleanPDF 2.0 Enterprise SDK");
+        builder.DrawText(p0, "Helvetica", 11, 52, 720, 0.1, 0.1, 0.1, "Generated via C# OO SDK with native properties & events.");
+        builder.AddTextField(p0, "CustomerName", 52, 660, 280, 684, "Acme GmbH", 11);
+        builder.AddCheckbox(p0, "Accepted", 52, 625, 68, 641, true);
+        builder.AddOutline(p0, "Cover Page");
+
+        // Veto oversized page
+        if (builder.AddPage(5000, 5000) >= 0) return 3;
+        if (builder.PageCount != 1) return 4;
+
+        byte[] pdf = builder.Build(compressedXref: true);
+        if (pdf.Length < 500) return 5;
+
+        using var doc = CleanPdfDocument.Open(pdf);
+        if (doc.PageCount != 1) return 6;
+        if (!events.Contains("veto:page")) return 7;
+
+        Console.WriteLine($"C# CleanPDF OO SDK PASS (version={ver}, pages={doc.PageCount}, events={events.Count}, pdf={pdf.Length}B)");
+        return 0;
     }
 }

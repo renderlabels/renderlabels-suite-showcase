@@ -1,54 +1,28 @@
 using System;
-using System.Runtime.InteropServices;
+using System.Collections.Generic;
+using RenderLabels.CleanLayout;
 
-namespace RenderLabels.Examples.CleanLayout
+class Program
 {
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void ClEventCallback(uint eventCode, IntPtr eventJson, IntPtr userData);
-
-    public static class CleanLayoutNative
+    static int Main()
     {
-        private const string Lib = "cleanlayout_ffi";
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr cl_api_version();
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr cl_session_create([MarshalAs(UnmanagedType.LPUTF8Str)] string graphJson);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern void cl_session_destroy(IntPtr session);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int cl_session_set_event_callback(IntPtr session, ClEventCallback? cb, IntPtr userData);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int cl_session_set_property(IntPtr session, [MarshalAs(UnmanagedType.LPUTF8Str)] string tt, [MarshalAs(UnmanagedType.LPUTF8Str)] string tid, [MarshalAs(UnmanagedType.LPUTF8Str)] string k, [MarshalAs(UnmanagedType.LPUTF8Str)] string v);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr cl_session_get_property(IntPtr session, [MarshalAs(UnmanagedType.LPUTF8Str)] string tt, [MarshalAs(UnmanagedType.LPUTF8Str)] string tid, [MarshalAs(UnmanagedType.LPUTF8Str)] string k);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int cl_session_move_node(IntPtr session, [MarshalAs(UnmanagedType.LPUTF8Str)] string nodeId, double x, double y);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int cl_session_undo(IntPtr session);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int cl_session_redo(IntPtr session);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr cl_session_render_svg(IntPtr session);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern void cl_free_string(IntPtr ptr);
-    }
+        var events = new List<uint>();
+        string graph = "{\"schemaVersion\":\"1.0\",\"options\":{\"direction\":\"LR\"},\"nodes\":[{\"id\":\"n1\",\"label\":\"Start\",\"width\":120,\"height\":60},{\"id\":\"n2\",\"label\":\"End\",\"width\":120,\"height\":60}],\"edges\":[{\"id\":\"e1\",\"source\":{\"node\":\"n1\"},\"target\":{\"node\":\"n2\"}}]}";
+        using var session = new CleanLayoutSession(graph);
+        session.OnEvent += (code, _) => events.Add(code);
 
-    public class Program
-    {
-        public static void Main()
-        {
-            string graph = "{\"schemaVersion\":\"1.0\",\"options\":{\"direction\":\"LR\"},\"nodes\":[{\"id\":\"a\",\"label\":\"Start\",\"width\":120,\"height\":60},{\"id\":\"b\",\"label\":\"DB\",\"width\":120,\"height\":60}],\"edges\":[{\"id\":\"e1\",\"source\":\"a\",\"target\":\"b\"}]}";
-            IntPtr sess = CleanLayoutNative.cl_session_create(graph);
-            ClEventCallback onEvent = (code, jsonPtr, _) =>
-                Console.WriteLine($"[C# Event code={code}] {Marshal.PtrToStringUTF8(jsonPtr)}");
-            try
-            {
-                CleanLayoutNative.cl_session_set_event_callback(sess, onEvent, IntPtr.Zero);
-                CleanLayoutNative.cl_session_set_property(sess, "node", "a", "shape", "diamond");
-                CleanLayoutNative.cl_session_set_property(sess, "node", "b", "shape", "cylinder");
-                CleanLayoutNative.cl_session_set_property(sess, "edge", "e1", "arrowEnd", "crowsFoot");
-                CleanLayoutNative.cl_session_move_node(sess, "a", 50.0, 80.0);
-                CleanLayoutNative.cl_session_undo(sess);
-                CleanLayoutNative.cl_session_redo(sess);
-                IntPtr svg = CleanLayoutNative.cl_session_render_svg(sess);
-                Console.WriteLine($"CleanLayout .NET v{Marshal.PtrToStringUTF8(CleanLayoutNative.cl_api_version())} SVG chars: {Marshal.PtrToStringUTF8(svg)?.Length}");
-                CleanLayoutNative.cl_free_string(svg);
-            }
-            finally
-            {
-                CleanLayoutNative.cl_session_set_event_callback(sess, null, IntPtr.Zero);
-                CleanLayoutNative.cl_session_destroy(sess);
-                GC.KeepAlive(onEvent);
-            }
-        }
+        session.SetProperty("node", "n1", "label", "API Gateway");
+        if (session.GetProperty("node", "n1", "label") != "API Gateway") return 1;
+        session.MoveNode("n1", 120.0, 80.0);
+        if (!session.Undo()) return 2;
+        if (!session.Redo()) return 3;
+
+        string svg = session.RenderSvg();
+        string dot = session.ExportDot();
+        if (!svg.Contains("<svg") || !dot.Contains("digraph")) return 4;
+        if (events.Count < 3) return 5;
+
+        Console.WriteLine($"C# CleanLayout OO SDK PASS (rev={session.Revision}, events={events.Count}, svg={svg.Length}B)");
+        return 0;
     }
 }

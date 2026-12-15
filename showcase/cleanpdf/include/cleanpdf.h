@@ -28,9 +28,24 @@ int32_t cleanpdf_set_license_key(const char *key_utf8);
 CleanPdfBuffer cleanpdf_license_status_json(void);
 void cleanpdf_free_buffer(CleanPdfBuffer buf);
 
+/* --- Native Event IDs & Callback --- */
+#define CPDF_EVT_PAGE_ADDING       1u
+#define CPDF_EVT_PAGE_ADDED        2u
+#define CPDF_EVT_PROPERTY_CHANGED  3u
+#define CPDF_EVT_FIELD_ADDED       4u
+#define CPDF_EVT_ATTACHMENT_ADDED  5u
+#define CPDF_EVT_BEFORE_BUILD      6u
+#define CPDF_EVT_AFTER_BUILD       7u
+
+typedef int32_t (*CleanPdfEventCallback)(uint32_t event_type, const char *payload_json, void *user_data);
+
 /* --- PDF 2.0 Generation Builder API --- */
 CleanPdfBuilder *cleanpdf_builder_new(void);
 void cleanpdf_builder_free(CleanPdfBuilder *builder);
+int32_t cleanpdf_builder_set_event_callback(CleanPdfBuilder *builder, CleanPdfEventCallback cb, void *user_data);
+int32_t cleanpdf_builder_set_property(CleanPdfBuilder *builder, const char *key_utf8, const char *value_utf8);
+CleanPdfBuffer cleanpdf_builder_get_property(const CleanPdfBuilder *builder, const char *key_utf8);
+int32_t cleanpdf_builder_page_count(const CleanPdfBuilder *builder);
 int32_t cleanpdf_builder_set_metadata(CleanPdfBuilder *builder, const char *title_utf8, const char *author_utf8, const char *producer_utf8);
 int32_t cleanpdf_builder_add_page(CleanPdfBuilder *builder, double width_pt, double height_pt);
 int32_t cleanpdf_builder_fill_rect(CleanPdfBuilder *builder, int32_t page_index, double x, double y, double w, double h, double r, double g, double bl);
