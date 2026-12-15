@@ -1,31 +1,34 @@
 Imports System
-Imports System.Runtime.InteropServices
+Imports System.Collections.Generic
+Imports CleanOffice
 
-Namespace RenderLabels.Examples.CleanOffice
-    <StructLayout(LayoutKind.Sequential)>
-    Public Structure CoBytes
-        Public Ptr As IntPtr
-        Public Len As UIntPtr
-        Public Cap As UIntPtr
-        Public Status As Integer
-    End Structure
+Module Program
+    Function Main() As Integer
+        Dim ver As String = CleanOfficeDocument.EngineVersion
+        If ver <> "1.0.0" Then Return 1
 
-    Module CleanOfficeNative
-        <DllImport("cleanoffice_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Function cleanoffice_create_demo_docx() As CoBytes
-        End Function
-        <DllImport("cleanoffice_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Function cleanoffice_render_pdf(ByVal data As IntPtr, ByVal len As UIntPtr, ByVal profile As Integer) As CoBytes
-        End Function
-        <DllImport("cleanoffice_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Sub cleanoffice_free_bytes(ByVal buf As CoBytes)
-        End Sub
-    End Module
+        Dim eventCount As Integer = 0
+        Using doc As New CleanOfficeDocument()
+            AddHandler doc.BlockAdding, Sub(s, e)
+                                            eventCount += 1
+                                            If e.Text = "BLOCKED" Then e.Cancel = True
+                                        End Sub
+            AddHandler doc.BlockAdded, Sub(s, e) eventCount += 1
+            AddHandler doc.AfterSave, Sub(s, e) eventCount += 1
 
-    Module Program
-        Sub Main()
-            Dim docx = CleanOfficeNative.cleanoffice_create_demo_docx()
-            Dim pdfua = CleanOfficeNative.cleanoffice_render_pdf(docx.Ptr, docx.Len, 2)
-            Console.WriteLine("VB.NET Tagged PDF/UA-1 bytes: " & pdfua.Len.ToString())
-            CleanOfficeNative.cleanoffice_free_bytes(pdfua)
-            CleanOfficeNative.cleanoffice_free_bytes(docx)
-        End Sub
-    End Module
-End Namespace
+            doc.Title = "VB.NET Vertrag 2026"
+            doc.Author = "RenderLabels"
+            doc.AddHeading(1, "Hallo {{Kunde}}")
+            doc.AddParagraph("BLOCKED")
+            If doc.BlockCount <> 1 Then Return 2
+
+            doc.MailMerge(New Dictionary(Of String, String) From {{"Kunde", "Musterfirma"}})
+            If Not doc.PlainText.Contains("Musterfirma") Then Return 3
+
+            Dim docx = doc.Save("docx")
+            If docx.Length < 400 Then Return 4
+            Console.WriteLine($"VB.NET CleanOffice OO SDK PASS (version={ver}, events={eventCount}, docx={docx.Length}B)")
+        End Using
+        Return 0
+    End Function
+End Module

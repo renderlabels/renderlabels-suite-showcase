@@ -1,36 +1,48 @@
 Imports System
-Imports System.Runtime.InteropServices
+Imports CleanSheet
 
-Namespace RenderLabels.Examples.CleanSheet
-    Module CleanSheetNative
-        <DllImport("cleansheet_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Function cleansheet_wb_new() As ULong
-        End Function
-        <DllImport("cleansheet_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Function cleansheet_wb_set_cell(ByVal h As ULong, ByVal sheet As UInteger, <MarshalAs(UnmanagedType.LPUTF8Str)> ByVal a1 As String, <MarshalAs(UnmanagedType.LPUTF8Str)> ByVal val As String) As Integer
-        End Function
-        <DllImport("cleansheet_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Function cleansheet_wb_recalc(ByVal h As ULong) As Integer
-        End Function
-        <DllImport("cleansheet_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Function cleansheet_wb_get_cell(ByVal h As ULong, ByVal sheet As UInteger, <MarshalAs(UnmanagedType.LPUTF8Str)> ByVal a1 As String) As IntPtr
-        End Function
-        <DllImport("cleansheet_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Function cleansheet_wb_close(ByVal h As ULong) As Integer
-        End Function
-        <DllImport("cleansheet_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Sub cleansheet_free_str(ByVal ptr As IntPtr)
-        End Sub
-    End Module
+Module Program
+    Function Main() As Integer
+        Dim ver As String = CleanSheetWorkbook.EngineVersion
+        If ver <> "1.0.0" Then Return 1
 
-    Module Program
-        Sub Main()
-            Dim wb As ULong = CleanSheetNative.cleansheet_wb_new()
-            Try
-                CleanSheetNative.cleansheet_wb_set_cell(wb, 0UI, "B2", "420000")
-                CleanSheetNative.cleansheet_wb_set_cell(wb, 0UI, "B3", "485000")
-                CleanSheetNative.cleansheet_wb_set_cell(wb, 0UI, "B4", "=SUM(B2:B3)")
-                CleanSheetNative.cleansheet_wb_recalc(wb)
-                Dim res = CleanSheetNative.cleansheet_wb_get_cell(wb, 0UI, "B4")
-                Console.WriteLine("VB.NET =SUM(B2:B3): " & Marshal.PtrToStringUTF8(res))
-                CleanSheetNative.cleansheet_free_str(res)
-            Finally
-                CleanSheetNative.cleansheet_wb_close(wb)
-            End Try
-        End Sub
-    End Module
-End Namespace
+        Dim eventCount As Integer = 0
+        Using wb As New CleanSheetWorkbook()
+            AddHandler wb.CellChanging, Sub(sender, e)
+                                            eventCount += 1
+                                            If e.Address = "Z99" Then e.Cancel = True
+                                        End Sub
+            AddHandler wb.CellChanged, Sub(sender, e)
+                                           eventCount += 1
+                                       End Sub
+            AddHandler wb.AfterRecalculate, Sub(sender, e)
+                                                eventCount += 1
+                                            End Sub
+
+            wb.Title = "VB.NET Finance Workbook"
+            wb.Author = "RenderLabels"
+            wb.CustomProperties("Language") = "VB.NET"
+            If wb.Title <> "VB.NET Finance Workbook" Then Return 2
+
+            Dim ws = wb.Worksheets(0)
+            ws.Name = "Umsatz"
+            ws.TabColor = "0F766E"
+            ws.FreezePanes(1, 0)
+
+            ws("A1").Value = 200.0
+            ws("A2").Formula = "=A1*1.19"
+            ws("A2").ApplyStyle(New CellStyle With {.Bold = True, .NumberFormat = "#,##0.00"})
+            ws("Z99").Value = "BLOCKED"
+            If ws("Z99").Text <> "" Then Return 3
+
+            wb.Recalculate()
+            If ws("A2").Text <> "238" Then Return 4
+
+            Dim xlsx As Byte() = wb.Save("xlsx")
+            If xlsx.Length < 400 Then Return 5
+
+            Console.WriteLine($"VB.NET OO SDK PASS (version={ver}, A2={ws("A2").Text}, events={eventCount}, xlsx={xlsx.Length}B)")
+        End Using
+        Return 0
+    End Function
+End Module

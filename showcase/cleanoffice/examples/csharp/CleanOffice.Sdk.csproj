@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>CleanOffice.Sdk</AssemblyName>
+    <RootNamespace>CleanOffice</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="CleanOffice.cs" />
+  </ItemGroup>
+</Project>

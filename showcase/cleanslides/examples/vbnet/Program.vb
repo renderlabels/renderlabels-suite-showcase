@@ -1,30 +1,31 @@
 Imports System
-Imports System.Runtime.InteropServices
+Imports CleanSlides
 
-Namespace RenderLabels.Examples.CleanSlides
-    <StructLayout(LayoutKind.Sequential)>
-    Public Structure CsBytes
-        Public Ptr As IntPtr
-        Public Len As UIntPtr
-        Public Err As IntPtr
-    End Structure
+Module Program
+    Function Main() As Integer
+        Dim ver As String = CleanSlidesPresentation.EngineVersion
+        If ver <> "1.0.0" Then Return 1
 
-    Module CleanSlidesNative
-        <DllImport("cleanslides_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Function cleanslides_create_demo_pptx() As CsBytes
-        End Function
-        <DllImport("cleanslides_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Function cleanslides_render_pdf(ByVal ptr As IntPtr, ByVal len As UIntPtr, ByVal profile As Integer, ByVal mode As Integer) As CsBytes
-        End Function
-        <DllImport("cleanslides_ffi", CallingConvention:=CallingConvention.Cdecl)> Public Sub cleanslides_free_bytes(ByVal b As CsBytes)
-        End Sub
-    End Module
+        Dim eventCount As Integer = 0
+        Using pres As New CleanSlidesPresentation()
+            AddHandler pres.SlideAdding, Sub(s, e)
+                                             eventCount += 1
+                                             If e.Title = "BLOCKED" Then e.Cancel = True
+                                         End Sub
+            AddHandler pres.SlideAdded, Sub(s, e) eventCount += 1
+            AddHandler pres.AfterSave, Sub(s, e) eventCount += 1
 
-    Module Program
-        Sub Main()
-            Dim pptx = CleanSlidesNative.cleanslides_create_demo_pptx()
-            Dim pdf = CleanSlidesNative.cleanslides_render_pdf(pptx.Ptr, pptx.Len, 2, 3)
-            Console.WriteLine("VB.NET PDF/UA-1 Handout bytes: " & pdf.Len.ToString())
-            CleanSlidesNative.cleanslides_free_bytes(pdf)
-            CleanSlidesNative.cleanslides_free_bytes(pptx)
-        End Sub
-    End Module
-End Namespace
+            pres.Title = "VB.NET Keynote 2026"
+            pres.Author = "RenderLabels"
+            Dim s1 = pres.Slides.Add("Willkommen")
+            s1.AddTextBox("CleanSlides für .NET 8 (C# & VB.NET)")
+            If pres.Slides.Add("BLOCKED") IsNot Nothing Then Return 2
+            If pres.Slides.Count <> 1 Then Return 3
+
+            Dim pptx = pres.Save("pptx")
+            If pptx.Length < 400 Then Return 4
+            Console.WriteLine($"VBNET_OK version={ver} slides={pres.Slides.Count} events={eventCount} pptx={pptx.Length}B")
+        End Using
+        Return 0
+    End Function
+End Module
