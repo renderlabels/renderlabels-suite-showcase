@@ -1,25 +1,24 @@
 Imports System
-Imports System.Runtime.InteropServices
+Imports RenderLabels.CleanCharts
 
-Namespace RenderLabels.Examples.CleanCharts
-    Module CleanChartsNative
-        <DllImport("cleancharts_ffi", CallingConvention:=CallingConvention.Cdecl)>
-        Public Function cleancharts_render_svg(<MarshalAs(UnmanagedType.LPUTF8Str)> ByVal specJson As String) As IntPtr
-        End Function
-        <DllImport("cleancharts_ffi", CallingConvention:=CallingConvention.Cdecl)>
-        Public Sub cleancharts_free_string(ByVal ptr As IntPtr)
-        End Sub
-    End Module
-
-    Module Program
-        Sub Main()
-            Dim spec As String = "{""type"":""waterfall"",""title"":""EBITDA Bridge"",""theme"":""ibcs"",""data"":[{""label"":""Q3"",""value"":420,""kind"":""total""},{""label"":""Growth"",""value"":95},{""label"":""Q4"",""value"":515,""kind"":""total""}]}"
-            Dim p = CleanChartsNative.cleancharts_render_svg(spec)
-            Try
-                Console.WriteLine("VB.NET IBCS SVG length: " & Marshal.PtrToStringUTF8(p).Length)
-            Finally
-                CleanChartsNative.cleancharts_free_string(p)
-            End Try
-        End Sub
-    End Module
-End Namespace
+Module Program
+    Function Main() As Integer
+        Dim events As Integer = 0
+        Using chart As New CleanChart()
+            AddHandler chart.SeriesAdding, Sub(s, e)
+                                               events += 1
+                                               If e.Name = "BLOCKED" Then e.Cancel = True
+                                           End Sub
+            AddHandler chart.AfterRender, Sub(s, b) events += 1
+            chart.ChartType = "line"
+            chart.Title = "VB.NET Umsatzverlauf"
+            chart.SetCategories("Jan", "Feb", "Mar")
+            chart.AddSeries("2026", 100, 130, 175)
+            If chart.AddSeries("BLOCKED", 1, 2, 3) >= 0 Then Return 1
+            Dim svg = chart.RenderSvg()
+            If Not svg.Contains("<svg") OrElse events < 2 Then Return 2
+            Console.WriteLine($"VB.NET CleanCharts OO SDK PASS (events={events}, svg={svg.Length}B)")
+        End Using
+        Return 0
+    End Function
+End Module

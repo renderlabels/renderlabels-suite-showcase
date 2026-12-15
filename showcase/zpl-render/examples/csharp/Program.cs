@@ -1,36 +1,32 @@
 using System;
-using System.IO;
-using System.Runtime.InteropServices;
+using System.Collections.Generic;
+using RenderLabels.Zpl;
 
-namespace RenderLabels.Examples.Zpl
+class Program
 {
-    public static class ZplNative
+    static int Main()
     {
-        private const string Lib = "ZPL-Render";
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr rl_zpl_version();
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int rl_zpl_license_set([MarshalAs(UnmanagedType.LPUTF8Str)] string key);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int rl_zpl_render_png([MarshalAs(UnmanagedType.LPUTF8Str)] string zpl, uint srcDpi, uint dstDpi, uint w, uint h, out IntPtr outPtr, out UIntPtr outLen);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int rl_zpl_render_pdf([MarshalAs(UnmanagedType.LPUTF8Str)] string zpl, uint srcDpi, uint dstDpi, uint w, uint h, out IntPtr outPtr, out UIntPtr outLen);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern void rl_zpl_free_bytes(IntPtr ptr, UIntPtr len);
-    }
+        var events = new List<string>();
+        using var label = new ZplLabelBuilder();
+        label.FieldAdding += (_, e) => { if (e.Payload.Contains("FORBIDDEN")) { events.Add("veto:field"); e.Cancel = true; } };
+        label.FieldAdded += (_, kind) => events.Add($"field:{kind}");
+        label.AfterRender += (_, bytes) => events.Add($"png:{bytes}");
 
-    public class Program
-    {
-        public static void Main()
-        {
-            string zpl = "^XA^PW812^LL1218^FO40,40^A0N,40,40^FD3PL SHIPPING LABEL^FS^FO40,140^BY3^BCN,120,Y,N,N^FD003401234567890123^FS^XZ";
-            Console.WriteLine($"RenderLabels ZPL v{Marshal.PtrToStringUTF8(ZplNative.rl_zpl_version())}");
-            if (ZplNative.rl_zpl_render_png(zpl, 203, 300, 812, 1218, out IntPtr ptr, out UIntPtr len) == 0)
-            {
-                try
-                {
-                    byte[] bytes = new byte[(int)len];
-                    Marshal.Copy(ptr, bytes, 0, bytes.Length);
-                    File.WriteAllBytes("shipping_label_300dpi.png", bytes);
-                    Console.WriteLine($"Saved shipping_label_300dpi.png ({bytes.Length} bytes)");
-                }
-                finally { ZplNative.rl_zpl_free_bytes(ptr, len); }
-            }
-        }
+        label.Dpi = 203;
+        label.WidthDots = 600;
+        label.HeightDots = 400;
+        label.Darkness = 18;
+        label.AddBox(16, 16, 568, 368, 3);
+        label.AddText(40, 40, 36, 36, "SHIPPING LABEL 2026");
+        label.AddBarcode128(40, 110, 90, "RL-2026-0001");
+        label.AddQrCode(420, 220, 5, "https://renderlabels.com");
+        if (label.AddText(40, 200, 24, 24, "FORBIDDEN") >= 0) return 1;
+
+        string zpl = label.ToZpl();
+        byte[] png = label.RenderPng();
+        if (!zpl.Contains("^XA") || png.Length < 200 || !events.Contains("veto:field")) return 2;
+
+        Console.WriteLine($"C# ZPL-Render OO SDK PASS (version={ZplLabelBuilder.EngineVersion}, events={events.Count}, png={png.Length}B)");
+        return 0;
     }
 }

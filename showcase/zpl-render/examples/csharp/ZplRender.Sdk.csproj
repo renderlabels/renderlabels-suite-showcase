@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>ZplRender.Sdk</AssemblyName>
+    <RootNamespace>RenderLabels.Zpl</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ZplLabelBuilder.cs" />
+  </ItemGroup>
+</Project>

@@ -116,6 +116,21 @@ void            rendercode_free_handle(RenderCodeHandle* handle);
 void            rendercode_free_buffer(RenderCodeBuffer buf);
 void            rendercode_free_string(char* s);
 
+/* Stateful Session, Properties & 4 Native Events */
+#define RC_EVT_BEFORE_ENCODE    1u
+#define RC_EVT_AFTER_ENCODE     2u
+#define RC_EVT_PROPERTY_CHANGED 3u
+#define RC_EVT_QUALITY_AUDITED  4u
+
+typedef int32_t (*RenderCodeEventCallback)(uint64_t handle, uint32_t event_type, const char* payload_json, void* user_data);
+
+uint64_t         rendercode_session_new(void);
+int32_t          rendercode_session_close(uint64_t handle);
+int32_t          rendercode_session_set_event_callback(uint64_t handle, RenderCodeEventCallback cb, void* user_data);
+int32_t          rendercode_session_set_property(uint64_t handle, const char* key, const char* value);
+RenderCodeBuffer rendercode_session_render_svg(uint64_t handle);
+RenderCodeBuffer rendercode_session_render_png(uint64_t handle);
+
 #ifdef __cplusplus
 }
 #endif

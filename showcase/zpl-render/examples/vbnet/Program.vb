@@ -1,44 +1,25 @@
 Imports System
-Imports System.IO
-Imports System.Runtime.InteropServices
+Imports RenderLabels.Zpl
 
-Namespace RenderLabels.Examples.Zpl
-    Module ZplNative
-        Private Const LibName As String = "ZPL-Render"
-
-        <DllImport(LibName, CallingConvention:=CallingConvention.Cdecl)>
-        Public Function rl_zpl_version() As IntPtr
-        End Function
-
-        <DllImport(LibName, CallingConvention:=CallingConvention.Cdecl)>
-        Public Function rl_zpl_render_png(
-            <MarshalAs(UnmanagedType.LPUTF8Str)> ByVal zpl As String,
-            ByVal srcDpi As UInteger, ByVal dstDpi As UInteger,
-            ByVal width As UInteger, ByVal height As UInteger,
-            ByRef outPtr As IntPtr, ByRef outLen As UIntPtr) As Integer
-        End Function
-
-        <DllImport(LibName, CallingConvention:=CallingConvention.Cdecl)>
-        Public Sub rl_zpl_free_bytes(ByVal ptr As IntPtr, ByVal len As UIntPtr)
-        End Sub
-    End Module
-
-    Module Program
-        Sub Main()
-            Dim zpl As String = "^XA^FO40,40^A0N,40,40^FDVB.NET WAREHOUSE LABEL^FS^FO40,130^BY3^BCN,110,Y,N,N^FD003401234567890123^FS^XZ"
-            Console.WriteLine("RenderLabels ZPL v" & Marshal.PtrToStringUTF8(ZplNative.rl_zpl_version()))
-            Dim outPtr As IntPtr = IntPtr.Zero
-            Dim outLen As UIntPtr = UIntPtr.Zero
-            If ZplNative.rl_zpl_render_png(zpl, 203UI, 300UI, 812UI, 600UI, outPtr, outLen) = 0 Then
-                Try
-                    Dim buf(CInt(outLen) - 1) As Byte
-                    Marshal.Copy(outPtr, buf, 0, buf.Length)
-                    File.WriteAllBytes("vbnet_label.png", buf)
-                    Console.WriteLine("Saved vbnet_label.png (" & buf.Length & " bytes)")
-                Finally
-                    ZplNative.rl_zpl_free_bytes(outPtr, outLen)
-                End Try
-            End If
-        End Sub
-    End Module
-End Namespace
+Module Program
+    Function Main() As Integer
+        Dim events As Integer = 0
+        Using lbl As New ZplLabelBuilder()
+            AddHandler lbl.FieldAdding, Sub(s, e)
+                                            events += 1
+                                            If e.Payload.Contains("BLOCKED") Then e.Cancel = True
+                                        End Sub
+            AddHandler lbl.AfterRender, Sub(s, b) events += 1
+            lbl.Dpi = 203
+            lbl.WidthDots = 500
+            lbl.HeightDots = 300
+            lbl.AddText(30, 30, 32, 32, "VB.NET Versandetikett")
+            lbl.AddBarcode128(30, 90, 80, "DE-998877")
+            If lbl.AddText(30, 200, 24, 24, "BLOCKED") >= 0 Then Return 1
+            Dim png = lbl.RenderPng()
+            If png.Length < 200 OrElse events < 3 Then Return 2
+            Console.WriteLine($"VB.NET ZPL-Render OO SDK PASS (events={events}, png={png.Length}B)")
+        End Using
+        Return 0
+    End Function
+End Module

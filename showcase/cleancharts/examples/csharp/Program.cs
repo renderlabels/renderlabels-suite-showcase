@@ -1,24 +1,32 @@
 using System;
-using System.Runtime.InteropServices;
+using System.Collections.Generic;
+using RenderLabels.CleanCharts;
 
-namespace RenderLabels.Examples.CleanCharts
+class Program
 {
-    public static class CleanChartsNative
+    static int Main()
     {
-        private const string Lib = "cleancharts_ffi";
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr cleancharts_render_svg([MarshalAs(UnmanagedType.LPUTF8Str)] string specJson);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr cleancharts_audit_json([MarshalAs(UnmanagedType.LPUTF8Str)] string specJson);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern void cleancharts_free_string(IntPtr ptr);
-    }
+        var events = new List<string>();
+        using var chart = new CleanChart();
+        chart.ChartPropertyChanged += (_, e) => events.Add($"prop:{e.Key}");
+        chart.SeriesAdding += (_, e) => { if (e.Name == "BLOCKED") { events.Add("veto:series"); e.Cancel = true; } };
+        chart.SeriesAdded += (_, name) => events.Add($"series:{name}");
+        chart.AfterRender += (_, bytes) => events.Add($"svg:{bytes}");
 
-    public class Program
-    {
-        public static void Main()
-        {
-            string spec = "{\"type\":\"waterfall\",\"title\":\"EBITDA Bridge\",\"theme\":\"ibcs\",\"data\":[{\"label\":\"Q3\",\"value\":420,\"kind\":\"total\"},{\"label\":\"Growth\",\"value\":95},{\"label\":\"Q4\",\"value\":515,\"kind\":\"total\"}]}";
-            IntPtr svg = CleanChartsNative.cleancharts_render_svg(spec);
-            try { Console.WriteLine($"CleanCharts .NET IBCS SVG length: {Marshal.PtrToStringUTF8(svg)?.Length} chars"); }
-            finally { CleanChartsNative.cleancharts_free_string(svg); }
-        }
+        chart.ChartType = "bar";
+        chart.Title = "Q4 Revenue by Region";
+        chart.Theme = "light";
+        chart.SetCategories("Q1", "Q2", "Q3", "Q4");
+        chart.AddSeries("Actual", 120, 145, 168, 210);
+        if (chart.AddSeries("BLOCKED", 1, 2, 3, 4) >= 0) return 1;
+        if (chart.SeriesCount != 1) return 2;
+
+        string svg = chart.RenderSvg();
+        string audit = chart.AuditJson();
+        if (!svg.Contains("<svg") || string.IsNullOrEmpty(audit)) return 3;
+        if (!events.Contains("veto:series")) return 4;
+
+        Console.WriteLine($"C# CleanCharts OO SDK PASS (version={CleanChart.EngineVersion}, events={events.Count}, svg={svg.Length}B)");
+        return 0;
     }
 }

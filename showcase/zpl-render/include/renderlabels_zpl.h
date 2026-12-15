@@ -2,9 +2,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#ifndef ZPL_RENDER_API
-#define ZPL_RENDER_API
-#endif
+#include "../../src/zpl/capi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,6 +31,26 @@ ZPL_RENDER_API int rl_zpl_license_set(const char* key_utf8);
 
 /** Returns active offline license status JSON. Caller frees via rl_zpl_free_bytes. */
 ZPL_RENDER_API int rl_zpl_license_status_json(unsigned char** out_ptr, size_t* out_len);
+
+/* --- Stateful ZPL Label Builder, Properties & 5 Native Events --- */
+#define RL_ZPL_EVT_FIELD_ADDING     1u
+#define RL_ZPL_EVT_FIELD_ADDED      2u
+#define RL_ZPL_EVT_PROPERTY_CHANGED 3u
+#define RL_ZPL_EVT_BEFORE_RENDER    4u
+#define RL_ZPL_EVT_AFTER_RENDER     5u
+
+typedef int (*RlZplEventCallback)(uint64_t handle, uint32_t event_type, const char* payload_json, void* user_data);
+
+ZPL_RENDER_API uint64_t rl_zpl_builder_new(void);
+ZPL_RENDER_API int rl_zpl_builder_close(uint64_t handle);
+ZPL_RENDER_API int rl_zpl_builder_set_event_callback(uint64_t handle, RlZplEventCallback cb, void* user_data);
+ZPL_RENDER_API int rl_zpl_builder_set_property(uint64_t handle, const char* key, const char* value);
+ZPL_RENDER_API int rl_zpl_builder_add_text(uint64_t handle, uint32_t x, uint32_t y, uint32_t height, uint32_t width, const char* text);
+ZPL_RENDER_API int rl_zpl_builder_add_box(uint64_t handle, uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t thickness);
+ZPL_RENDER_API int rl_zpl_builder_add_barcode128(uint64_t handle, uint32_t x, uint32_t y, uint32_t height, const char* data);
+ZPL_RENDER_API int rl_zpl_builder_add_qrcode(uint64_t handle, uint32_t x, uint32_t y, uint32_t mag, const char* data);
+ZPL_RENDER_API int rl_zpl_builder_to_zpl(uint64_t handle, unsigned char** out_ptr, size_t* out_len);
+ZPL_RENDER_API int rl_zpl_builder_render_png(uint64_t handle, unsigned char** out_ptr, size_t* out_len);
 
 #ifdef __cplusplus
 }
