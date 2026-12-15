@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>CleanInvoice.Sdk</AssemblyName>
+    <RootNamespace>RenderLabels.CleanInvoice</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="CleanInvoiceSdk.cs" />
+  </ItemGroup>
+</Project>

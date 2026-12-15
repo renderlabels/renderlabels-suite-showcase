@@ -41,6 +41,21 @@ char*    cleanxml_validate_schematron_json(const uint8_t* xml_ptr, size_t xml_le
 
 void     cleanxml_free_string(char* ptr);
 
+/* Stateful CleanXML Session, Properties & 4 Native Events */
+#define CXML_EVT_BEFORE_PARSE         1u
+#define CXML_EVT_AFTER_PARSE          2u
+#define CXML_EVT_PROPERTY_CHANGED     3u
+#define CXML_EVT_VALIDATION_COMPLETED 4u
+
+typedef int (*CleanXmlEventCallback)(uint64_t handle, uint32_t event_type, const char* payload_json, void* user_data);
+
+uint64_t cleanxml_session_new(void);
+int      cleanxml_session_close(uint64_t handle);
+int      cleanxml_session_set_event_callback(uint64_t handle, CleanXmlEventCallback cb, void* user_data);
+int      cleanxml_session_set_property(uint64_t handle, const char* key, const char* value);
+char*    cleanxml_session_load(uint64_t handle, const uint8_t* xml_ptr, size_t xml_len);
+char*    cleanxml_session_xpath(uint64_t handle, const uint8_t* expr_ptr, size_t expr_len);
+
 #ifdef __cplusplus
 }
 #endif

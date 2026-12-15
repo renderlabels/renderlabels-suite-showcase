@@ -36,6 +36,23 @@ CleanInvoiceBuffer cleaninvoice_export_datev_csv(const uint8_t* data, size_t len
 int32_t            cleaninvoice_validate_iban(const char* iban_utf8);
 int32_t            cleaninvoice_validate_leitweg_id(const char* id_utf8);
 
+/* --- Stateful Invoice Builder, Properties & 6 Native Events --- */
+#define CI_EVT_LINE_ADDING         1u
+#define CI_EVT_LINE_ADDED          2u
+#define CI_EVT_PROPERTY_CHANGED    3u
+#define CI_EVT_TOTALS_RECALCULATED 4u
+#define CI_EVT_BEFORE_EXPORT       5u
+#define CI_EVT_AFTER_EXPORT        6u
+
+typedef int32_t (*CleanInvoiceEventCallback)(uint64_t handle, uint32_t event_type, const char* payload_json, void* user_data);
+
+uint64_t           cleaninvoice_builder_new(void);
+int32_t            cleaninvoice_builder_close(uint64_t handle);
+int32_t            cleaninvoice_builder_set_event_callback(uint64_t handle, CleanInvoiceEventCallback cb, void* user_data);
+int32_t            cleaninvoice_builder_set_property(uint64_t handle, const char* key, const char* value);
+int32_t            cleaninvoice_builder_add_line(uint64_t handle, const char* description, double qty, double unit_price, double vat_percent);
+CleanInvoiceBuffer cleaninvoice_builder_export_json(uint64_t handle);
+
 #ifdef __cplusplus
 }
 #endif

@@ -90,6 +90,20 @@ int cleancrypto_sha256(
     uint8_t* out, size_t out_len
 );
 
+/* Stateful CleanCrypto Session, Policy Properties & 4 Native Events */
+#define CCR_EVT_POLICY_VIOLATION 1u
+#define CCR_EVT_PROPERTY_CHANGED 2u
+#define CCR_EVT_KEY_GENERATED    3u
+#define CCR_EVT_AUDIT_LOG        4u
+
+typedef int (*CleanCryptoEventCallback)(uint64_t handle, uint32_t event_type, const char* payload_json, void* user_data);
+
+uint64_t cleancrypto_session_new(void);
+int      cleancrypto_session_close(uint64_t handle);
+int      cleancrypto_session_set_event_callback(uint64_t handle, CleanCryptoEventCallback cb, void* user_data);
+int      cleancrypto_session_set_property(uint64_t handle, const char* key, const char* value);
+int      cleancrypto_session_check_policy(uint64_t handle, const char* algorithm_name, const char* operation_name);
+
 #ifdef __cplusplus
 }
 #endif

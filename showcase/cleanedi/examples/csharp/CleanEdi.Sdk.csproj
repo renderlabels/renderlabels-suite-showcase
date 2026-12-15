@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>CleanEdi.Sdk</AssemblyName><RootNamespace>RenderLabels.CleanEdi</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="CleanEdiSdk.cs" /></ItemGroup>
+</Project>

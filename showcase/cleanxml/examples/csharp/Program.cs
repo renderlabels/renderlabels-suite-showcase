@@ -1,25 +1,21 @@
 using System;
-using System.Runtime.InteropServices;
-using System.Text;
+using RenderLabels.CleanXml;
 
-namespace RenderLabels.Examples.CleanXml
+class Program
 {
-    public static class CleanXmlNative
+    static int Main()
     {
-        private const string Lib = "cleanxml_ffi";
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr cleanxml_xpath_json(byte[] xml, UIntPtr xmlLen, byte[] expr, UIntPtr exprLen, int ver);
-        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern void cleanxml_free_string(IntPtr ptr);
-    }
+        int events = 0;
+        using var xml = new CleanXmlSession();
+        xml.BeforeParse += (_, _) => events++;
+        xml.AfterParse += (_, _) => events++;
+        xml.Pretty = true;
+        xml.ValidateDtd = false;
 
-    public class Program
-    {
-        public static void Main()
-        {
-            byte[] xml = Encoding.UTF8.GetBytes("<order id='ORD-2026'><item price='990.00'/></order>");
-            byte[] expr = Encoding.UTF8.GetBytes("//item/@price");
-            IntPtr p = CleanXmlNative.cleanxml_xpath_json(xml, (UIntPtr)xml.Length, expr, (UIntPtr)expr.Length, 31);
-            try { Console.WriteLine(Marshal.PtrToStringUTF8(p)); }
-            finally { CleanXmlNative.cleanxml_free_string(p); }
-        }
+        string parsed = xml.LoadXml("<order id='42'><total>199.90</total></order>");
+        string xp = xml.QueryXPath("/order/total");
+        if (!parsed.Contains("\"ok\":true") || !xp.Contains("199.90") || events < 2) return 1;
+        Console.WriteLine($"C# CleanXML OO SDK PASS (version={CleanXmlSession.EngineVersion}, events={events})");
+        return 0;
     }
 }

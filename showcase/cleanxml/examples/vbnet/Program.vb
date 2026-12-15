@@ -1,27 +1,15 @@
 Imports System
-Imports System.Runtime.InteropServices
-Imports System.Text
+Imports RenderLabels.CleanXml
 
-Namespace RenderLabels.Examples.CleanXml
-    Module CleanXmlNative
-        <DllImport("cleanxml_ffi", CallingConvention:=CallingConvention.Cdecl)>
-        Public Function cleanxml_xpath_json(ByVal xml As Byte(), ByVal xmlLen As UIntPtr, ByVal expr As Byte(), ByVal exprLen As UIntPtr, ByVal ver As Integer) As IntPtr
-        End Function
-        <DllImport("cleanxml_ffi", CallingConvention:=CallingConvention.Cdecl)>
-        Public Sub cleanxml_free_string(ByVal ptr As IntPtr)
-        End Sub
-    End Module
-
-    Module Program
-        Sub Main()
-            Dim xml = Encoding.UTF8.GetBytes("<order id='ORD-2026'><item price='990.00'/></order>")
-            Dim expr = Encoding.UTF8.GetBytes("//item/@price")
-            Dim p = CleanXmlNative.cleanxml_xpath_json(xml, New UIntPtr(CUInt(xml.Length)), expr, New UIntPtr(CUInt(expr.Length)), 31)
-            Try
-                Console.WriteLine("VB.NET XPath 3.1: " & Marshal.PtrToStringUTF8(p))
-            Finally
-                CleanXmlNative.cleanxml_free_string(p)
-            End Try
-        End Sub
-    End Module
-End Namespace
+Module Program
+    Function Main() As Integer
+        Dim ev As Integer = 0
+        Using xml As New CleanXmlSession()
+            AddHandler xml.AfterParse, Sub(s, j) ev += 1
+            Dim res = xml.LoadXml("<doc><item>Hallo VB</item></doc>")
+            If Not res.Contains("""ok"":true") OrElse ev < 1 Then Return 1
+            Console.WriteLine($"VB.NET CleanXML OO SDK PASS (events={ev})")
+        End Using
+        Return 0
+    End Function
+End Module

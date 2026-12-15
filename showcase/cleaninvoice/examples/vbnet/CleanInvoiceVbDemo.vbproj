@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RootNamespace>CleanInvoiceVbDemo</RootNamespace></PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\csharp\CleanInvoice.Sdk.csproj" /></ItemGroup>
+</Project>
