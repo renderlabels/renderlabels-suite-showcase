@@ -120,6 +120,10 @@ int cleansheet_wb_define_name(uint64_t handle, const char* name, const char* exp
 char* cleansheet_wb_get_defined_names_json(uint64_t handle);
 char* cleansheet_wb_refresh_pivot_json(uint64_t handle, const char* spec_json);
 int cleansheet_wb_goal_seek(uint64_t handle, uint32_t sheet_idx, const char* target_a1, double target_val, const char* changing_a1, double* out_solution);
+int cleansheet_wb_add_chart(uint64_t handle, uint32_t sheet_idx, const char* kind, const char* title, const char* data_range, const char* category_range, const char* anchor_from_a1, const char* anchor_to_a1);
+int cleansheet_wb_add_sparkline(uint64_t handle, uint32_t sheet_idx, const char* kind, const char* data_range, const char* location_a1, const char* color_rgb);
+typedef int (*cleansheet_udf_cb)(const char* func_name, const char* args_json, char* out_buf, size_t out_cap, void* user_data);
+int cleansheet_wb_register_udf(uint64_t handle, const char* func_name, cleansheet_udf_cb cb, void* user_data);
 int cleansheet_wb_apply_template_json(uint64_t handle, const char* data_json);
 
 /* Recalculation, Tracing, Undo/Redo, Live Rendering & Save */

@@ -213,6 +213,18 @@ internal static class NativeMethods
     public static extern int cleansheet_wb_goal_seek(ulong handle, uint sheetIdx, [MarshalAs(UnmanagedType.LPUTF8Str)] string targetA1, double targetVal, [MarshalAs(UnmanagedType.LPUTF8Str)] string changingA1, out double solution);
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    public static extern int cleansheet_wb_add_chart(ulong handle, uint sheetIdx, [MarshalAs(UnmanagedType.LPUTF8Str)] string kind, [MarshalAs(UnmanagedType.LPUTF8Str)] string title, [MarshalAs(UnmanagedType.LPUTF8Str)] string dataRange, [MarshalAs(UnmanagedType.LPUTF8Str)] string categoryRange, [MarshalAs(UnmanagedType.LPUTF8Str)] string anchorFromA1, [MarshalAs(UnmanagedType.LPUTF8Str)] string anchorToA1);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    public static extern int cleansheet_wb_add_sparkline(ulong handle, uint sheetIdx, [MarshalAs(UnmanagedType.LPUTF8Str)] string kind, [MarshalAs(UnmanagedType.LPUTF8Str)] string dataRange, [MarshalAs(UnmanagedType.LPUTF8Str)] string locationA1, [MarshalAs(UnmanagedType.LPUTF8Str)] string colorRgb);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int CsNativeUdfCallback(IntPtr funcName, IntPtr argsJson, IntPtr outBuf, UIntPtr outCap, IntPtr userData);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    public static extern int cleansheet_wb_register_udf(ulong handle, [MarshalAs(UnmanagedType.LPUTF8Str)] string funcName, CsNativeUdfCallback? cb, IntPtr userData);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     public static extern int cleansheet_wb_apply_template_json(ulong handle, [MarshalAs(UnmanagedType.LPUTF8Str)] string dataJson);
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
@@ -617,6 +629,31 @@ public sealed class CleanSheetWorkbook : IDisposable, INotifyPropertyChanged
         return NativeMethods.TakeStr(NativeMethods.cleansheet_wb_refresh_pivot_json(Handle, JsonSerializer.Serialize(spec)));
     }
 
+    private readonly Dictionary<string, NativeMethods.CsNativeUdfCallback> _udfDelegates = new(StringComparer.OrdinalIgnoreCase);
+
+    public void RegisterUdf(string name, Func<JsonElement[], string> handler)
+    {
+        NativeMethods.CsNativeUdfCallback cb = (fnPtr, argsPtr, outBuf, outCap, _) =>
+        {
+            try
+            {
+                string argsJson = Marshal.PtrToStringUTF8(argsPtr) ?? "[]";
+                using var doc = JsonDocument.Parse(argsJson);
+                var arr = doc.RootElement.EnumerateArray().ToArray();
+                string res = handler(arr) ?? "";
+                byte[] bytes = System.Text.Encoding.UTF8.GetBytes(res);
+                int maxLen = (int)Math.Min((ulong)bytes.Length, Math.Max(1UL, (ulong)outCap) - 1UL);
+                if (maxLen > 0) Marshal.Copy(bytes, 0, outBuf, maxLen);
+                Marshal.WriteByte(outBuf, maxLen, 0);
+                return 0;
+            }
+            catch { return 1; }
+        };
+        _udfDelegates[name] = cb;
+        int rc = NativeMethods.cleansheet_wb_register_udf(Handle, name, cb, IntPtr.Zero);
+        if (rc != NativeMethods.CS_OK) throw new ArgumentException($"Failed to register UDF '{name}'.");
+    }
+
     public double GoalSeek(uint sheetIndex, string targetA1, double targetValue, string changingA1)
     {
         int rc = NativeMethods.cleansheet_wb_goal_seek(Handle, sheetIndex, targetA1, targetValue, changingA1, out double sol);
@@ -1000,6 +1037,12 @@ public sealed class CleanSheetWorksheet
         NativeMethods.cleansheet_wb_add_data_validation(Workbook.Handle, Index, rangeA1, kind, formula1, formula2, allowBlank ? 1 : 0, errorTitle, errorMessage);
     public void AddConditionalFormat(string rangeA1, string ruleType, string formula, string fillRgb, uint priority = 1, bool stopIfTrue = false) =>
         NativeMethods.cleansheet_wb_add_conditional_format(Workbook.Handle, Index, rangeA1, ruleType, formula, fillRgb, priority, stopIfTrue ? 1 : 0);
+
+    public void AddChart(string kind, string title, string dataRange, string anchorFromA1, string anchorToA1, string categoryRange = "") =>
+        NativeMethods.cleansheet_wb_add_chart(Workbook.Handle, Index, kind, title, dataRange, categoryRange, anchorFromA1, anchorToA1);
+
+    public void AddSparkline(string kind, string dataRange, string locationA1, string colorRgb = "#2563EB") =>
+        NativeMethods.cleansheet_wb_add_sparkline(Workbook.Handle, Index, kind, dataRange, locationA1, colorRgb);
 
     public CleanSheetWorksheet Clone(string newName)
     {
