@@ -1,22 +1,18 @@
-#!/usr/bin/env python3
-"""CleanSlides v1.0.0 — Zero-Dependency Python Quickstart (ctypes / Offline Sample)."""
-import ctypes
-import os
+"""CleanSlides Quickstart — Real PPTX & PDF/UA-1 presentation generation."""
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from demo import Presentation
 
-SAMPLE = Path(__file__).resolve().parents[2] / "samples" / "inputs" / "board_deck.json"
-
-def main() -> None:
-    payload = SAMPLE.read_text(encoding="utf-8")
-    lib_path = os.environ.get("RENDERLABELS_SDK_LIB")
-    if lib_path and Path(lib_path).is_file():
-        lib = ctypes.CDLL(lib_path)
-        print(f"Loaded native SDK library: {lib_path} ({lib})")
-    else:
-        print("CleanSlides v1.0.0 Showcase Ready")
-        print(f"Sample fixture loaded: {SAMPLE.name} ({len(payload)} bytes)")
-        print("Download native SDK archive: https://renderlabels.com/cleanslides/cleanslides-sdk-1.0.0.zip")
-        print("Or set RENDERLABELS_SDK_LIB=/path/to/cleanslides_ffi.dll|.so")
+def main():
+    lib_path = sys.argv[1] if len(sys.argv) > 1 else None
+    with Presentation(lib_path) as pres:
+        pres.title = "Quickstart Deck"
+        s0 = pres.add_slide("Overview")
+        pres.add_textbox(s0, "Zero-dependency Rust PPTX engine.", bold=True)
+        pptx = pres.save("pptx")
+        assert pptx.startswith(b"PK") and pres.slide_count == 1
+        print(f"PASS cleanslides quickstart: slides={pres.slide_count}, pptx={len(pptx)}B")
 
 if __name__ == "__main__":
     main()
